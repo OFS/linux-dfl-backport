@@ -69,6 +69,13 @@ struct dfl_sva_dev {
  */
 static int enable_iommu_sva_feature(struct pci_dev *pdev)
 {
+	/* Before commit f984fb09e60e ("iommu: Remove
+	 * iommu_dev_enable/disable_feature()"), IOPF and SVA had to be
+	 * enabled explicitly. Newer IOMMU drivers enable them when the SVA
+	 * domain is attached, so iommu_sva_bind_device() reports whether
+	 * SVA is available.
+	 */
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 16, 0) && RHEL_RELEASE_CODE < 0x908
 	int ret;
 
 	/* Before commit 34b48c704d19 ("iommu: Separate IOMMU_DEV_FEAT_IOPF
@@ -90,16 +97,19 @@ static int enable_iommu_sva_feature(struct pci_dev *pdev)
 	}
 
 	pci_info(pdev, "Enabled IOPF and SVA features\n");
+#endif
 	return 0;
 }
 
 static void disable_iommu_sva_feature(struct pci_dev *pdev)
 {
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 16, 0) && RHEL_RELEASE_CODE < 0x908
 	iommu_dev_disable_feature(&pdev->dev, IOMMU_DEV_FEAT_SVA);
 #if !(LINUX_VERSION_CODE < KERNEL_VERSION(5, 13, 0) && RHEL_RELEASE_CODE < 0x806)
 	iommu_dev_disable_feature(&pdev->dev, IOMMU_DEV_FEAT_IOPF);
 #endif
 	pci_info(pdev, "Disabled IOPF and SVA features\n");
+#endif
 }
 
 static int dfl_pci_sva_open(struct inode *inode, struct file *file)

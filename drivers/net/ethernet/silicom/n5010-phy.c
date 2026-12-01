@@ -12,6 +12,7 @@
 #include <linux/phy.h>
 #include <linux/phy_fixed.h>
 #include <linux/platform_device.h>
+#include <linux/version.h>
 
 #include "n5010-phy.h"
 
@@ -151,7 +152,11 @@ int n5010_phy_attach(struct device *dev, struct net_device *netdev,
 	struct n5010_port *port;
 	int ret;
 
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 16, 0) && RHEL_RELEASE_CODE < 0x908
 	phy = fixed_phy_register(PHY_POLL, &n5010_phy_status, NULL);
+#else
+	phy = fixed_phy_register(&n5010_phy_status, NULL);
+#endif
 	if (IS_ERR(phy))
 		return PTR_ERR(phy);
 

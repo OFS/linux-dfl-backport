@@ -253,7 +253,7 @@ dfl_match_one_device(const struct dfl_device_id *id, struct dfl_device *ddev)
 	return NULL;
 }
 
-#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 11, 0)
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 11, 0) && RHEL_RELEASE_CODE < 0x908
 static int dfl_bus_match(struct device *dev, struct device_driver *drv)
 #else
 static int dfl_bus_match(struct device *dev, const struct device_driver *drv)
