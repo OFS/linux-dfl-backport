@@ -484,7 +484,7 @@ err_unreg_netdev:
 	return err;
 }
 
-#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 14, 0)
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 14, 0) && RHEL_RELEASE_CODE < 0x908
 static int n5010_match_phy_dev(struct device *dev, void *data)
 #else
 static int n5010_match_phy_dev(struct device *dev, const void *data)

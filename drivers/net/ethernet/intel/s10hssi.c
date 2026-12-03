@@ -14,6 +14,7 @@
 #include <linux/netdevice.h>
 #include <linux/regmap.h>
 #include <linux/uaccess.h>
+#include <linux/version.h>
 
 #define CAPABILITY_OFF		0x08
 #define CAP_AVAILABLE_RATES	GENMASK_ULL(7, 0)
@@ -115,7 +116,11 @@ static void poll_work(struct work_struct *arg)
 
 static void poll_timerf(struct timer_list *timer_arg)
 {
+#if LINUX_VERSION_CODE < KERNEL_VERSION(6, 16, 0) && RHEL_RELEASE_CODE < 0x908
 	struct s10hssi_drvdata *priv = from_timer(priv, timer_arg, poll_timer);
+#else
+	struct s10hssi_drvdata *priv = timer_container_of(priv, timer_arg, poll_timer);
+#endif
 
 	schedule_work(&priv->poll_workq);
 	mod_timer(&priv->poll_timer, jiffies + msecs_to_jiffies(1000));
